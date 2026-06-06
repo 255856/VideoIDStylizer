@@ -1,0 +1,31 @@
+# VideoIDStylizer Base Configuration
+# Shared settings for both pipeline stages
+
+paths:
+  # Model paths (relative to third_party/AnimateDiff/models/)
+  animate_diff_dir: "third_party/AnimateDiff"
+  instant_id_dir: "third_party/InstantID"
+
+  # Data paths
+  input_videos_dir: "data/input_videos"
+  input_faces_dir: "data/input_faces"
+  latents_dir: "data/latents"
+  outputs_dir: "data/outputs"
+
+device: "cuda"
+
+# Default generation parameters
+generation:
+  prompt: "a person, high quality, detailed face, 8k"
+  negative_prompt: "semi-realistic, cgi, 3d, render, sketch, cartoon, drawing, anime, text, close up, cropped, out of frame, worst quality, low quality, jpeg artifacts, ugly, duplicate, morbid, mutilated, extra fingers, mutated hands, poorly drawn hands, poorly drawn face, mutation, deformed, blurry, dehydrated, bad anatomy, bad proportions, extra limbs, cloned face, disfigured, gross proportions, malformed limbs, missing arms, missing legs, extra arms, extra legs, fused fingers, too many fingers, long neck"
+  video_length: 16
+  width: 512
+  height: 512
+  num_inference_steps: 25
+  guidance_scale: 8.0
+  seed: 42
+
+# InsightFace model settings
+face_analysis:
+  name: "antelopev2"
+  det_size: [640, 640]

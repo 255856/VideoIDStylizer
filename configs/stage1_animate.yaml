@@ -1,0 +1,35 @@
+# Stage 1: Coarse Animation Generation Configuration
+
+stage1:
+  # Stable Diffusion model
+  model: "runwayml/stable-diffusion-v1-5"
+
+  # Motion module checkpoint
+  motion_module: "v3_sd15_mm.ckpt"
+
+  # DreamBooth / LoRA models (MOTION MODULE REQUIRES DreamBooth!)
+  dreambooth_model: "realisticVisionV60B1_v51VAE.safetensors"
+  lora_model: ""
+  lora_alpha: 0.8
+
+  # Sampling
+  sampler: "DDIM"
+  num_inference_steps: 25
+  guidance_scale: 5.0     # lowered from 8.0 — high CFG reduces temporal coherence
+  seed: 42
+
+  # Generation parameters
+  prompt: "b&w photo of 42 y.o man in black clothes, bald, face, half body, body, high detailed skin, skin pores, coastline, overcast weather, wind, waves, 8k uhd, dslr, soft lighting, high quality, film grain, Fujifilm XT3"
+  negative_prompt: "semi-realistic, cgi, 3d, render, sketch, cartoon, drawing, anime, text, close up, cropped, out of frame, worst quality, low quality, jpeg artifacts, ugly, duplicate, morbid, mutilated, extra fingers, mutated hands, poorly drawn hands, poorly drawn face, mutation, deformed, blurry, dehydrated, bad anatomy, bad proportions, extra limbs, cloned face, disfigured, gross proportions, malformed limbs, missing arms, missing legs, extra arms, extra legs, fused fingers, too many fingers, long neck"
+  video_length: 8
+  fps: 8
+  width: 512
+  height: 512
+
+  # Stage 1 specific: checkpoint save step (video always decoded from final step)
+  stop_step: 6
+
+  # Output paths
+  output:
+    latents_dir: "data/latents/"
+    coarse_video_dir: "data/outputs/stage1_coarse/"

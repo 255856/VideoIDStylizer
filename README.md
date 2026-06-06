@@ -1,284 +1,306 @@
-<div align="center">
-<h1>InstantID: Zero-shot Identity-Preserving Generation in Seconds</h1>
+# VideoIDStylizer
 
-[**Qixun Wang**](https://github.com/wangqixun)<sup>12</sup> · [**Xu Bai**](https://huggingface.co/baymin0220)<sup>12</sup> · [**Haofan Wang**](https://haofanwang.github.io/)<sup>12*</sup> · [**Zekui Qin**](https://github.com/ZekuiQin)<sup>12</sup> · [**Anthony Chen**](https://antonioo-c.github.io/)<sup>123</sup>
+**Text-to-Video Animation with Identity-Preserving Face Injection**
 
-Huaxia Li<sup>2</sup> · Xu Tang<sup>2</sup> · Yao Hu<sup>2</sup>
+A two-stage pipeline that generates temporally-consistent animated video from text prompts and injects a specific person's face identity using IP-Adapter-FaceID with spatial masking.
 
-<sup>1</sup>InstantX Team · <sup>2</sup>Xiaohongshu Inc · <sup>3</sup>Peking University
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-red.svg)](https://pytorch.org/)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-<sup>*</sup>corresponding authors
+---
 
-<a href='https://instantid.github.io/'><img src='https://img.shields.io/badge/Project-Page-green'></a>
-<a href='https://arxiv.org/abs/2401.07519'><img src='https://img.shields.io/badge/Technique-Report-red'></a>
-<a href='https://huggingface.co/papers/2401.07519'><img src='https://img.shields.io/static/v1?label=Paper&message=Huggingface&color=orange'></a> 
-[![GitHub](https://img.shields.io/github/stars/InstantID/InstantID?style=social)](https://github.com/InstantID/InstantID)
-
-<a href='https://huggingface.co/spaces/InstantX/InstantID'><img src='https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Spaces-blue'></a>
-[![ModelScope](https://img.shields.io/badge/ModelScope-Studios-blue)](https://modelscope.cn/studios/instantx/InstantID/summary)
-[![Open in OpenXLab](https://cdn-static.openxlab.org.cn/app-center/openxlab_app.svg)](https://openxlab.org.cn/apps/detail/InstantX/InstantID)
-
-</div>
-
-InstantID is a new state-of-the-art tuning-free method to achieve ID-Preserving generation with only single image, supporting various downstream tasks.
-
-<img src='assets/applications.png'>
-
-## Release
-- [2024/07/18] 🔥 We are training InstantID for [Kolors](https://huggingface.co/Kwai-Kolors/Kolors-diffusers). The weight requires significant computational power, which is currently in the process of iteration. After the model training is completed, it will be open-sourced. The latest checkpoint results are referenced in [Kolors Version](#kolors-version). 
-- [2024/04/03] 🔥 We release our recent work [InstantStyle](https://github.com/InstantStyle/InstantStyle) for style transfer, compatible with InstantID!
-- [2024/02/01] 🔥 We have supported LCM acceleration and Multi-ControlNets on our [Huggingface Spaces Demo](https://huggingface.co/spaces/InstantX/InstantID)! Our depth estimator is supported by [Depth-Anything](https://github.com/LiheYoung/Depth-Anything).
-- [2024/01/31] 🔥 [OneDiff](https://github.com/siliconflow/onediff?tab=readme-ov-file#easy-to-use) now supports accelerated inference for InstantID, check [this](https://github.com/siliconflow/onediff/blob/main/benchmarks/instant_id.py) for details!
-- [2024/01/23] 🔥 Our pipeline has been merged into [diffusers](https://github.com/huggingface/diffusers/blob/main/examples/community/pipeline_stable_diffusion_xl_instantid.py)!
-- [2024/01/22] 🔥 We release the [pre-trained checkpoints](https://huggingface.co/InstantX/InstantID), [inference code](https://github.com/InstantID/InstantID/blob/main/infer.py) and [gradio demo](https://huggingface.co/spaces/InstantX/InstantID)!
-- [2024/01/15] 🔥 We release the [technical report](https://arxiv.org/abs/2401.07519).
-- [2023/12/11] 🔥 We launch the [project page](https://instantid.github.io/).
-
-## Demos
-
-### Stylized Synthesis
-
-<p align="center">
-  <img src="assets/StylizedSynthesis.png">
-</p>
-
-### Comparison with Previous Works
-
-<p align="center">
-  <img src="assets/compare-a.png">
-</p>
-
-Comparison with existing tuning-free state-of-the-art techniques. InstantID achieves better fidelity and retain good text editability (faces and styles blend better).
-
-<p align="center">
-  <img src="assets/compare-c.png">
-</p>
-
-Comparison with pre-trained character LoRAs. We don't need multiple images and still can achieve competitive results as LoRAs without any training.
-
-<p align="center">
-  <img src="assets/compare-b.png">
-</p>
-
-Comparison with InsightFace Swapper (also known as ROOP or Refactor). However, in non-realistic style, our work is more flexible on the integration of face and background.
-
-### Kolors Version
-
-We have adapted InstantID for [Kolors](https://huggingface.co/Kwai-Kolors/Kolors-diffusers). Leveraging Kolors' robust text generation capabilities 👍👍👍, InstantID can be integrated with Kolors to simultaneously generate **ID** and **text**.
-
-
-| demo | demo | demo |
-|:-----:|:-----:|:-----:|
-<img src="./assets/kolor/demo_1.jpg" >|<img src="./assets/kolor/demo_2.jpg" >|<img src="./assets/kolor/demo_3.jpg" >|
-
-
-
-## Download
-
-You can directly download the model from [Huggingface](https://huggingface.co/InstantX/InstantID).
-You also can download the model in python script:
-
-```python
-from huggingface_hub import hf_hub_download
-hf_hub_download(repo_id="InstantX/InstantID", filename="ControlNetModel/config.json", local_dir="./checkpoints")
-hf_hub_download(repo_id="InstantX/InstantID", filename="ControlNetModel/diffusion_pytorch_model.safetensors", local_dir="./checkpoints")
-hf_hub_download(repo_id="InstantX/InstantID", filename="ip-adapter.bin", local_dir="./checkpoints")
-```
-
-Or run the following command to download all models:
-
-```python
-pip install -r gradio_demo/requirements.txt
-python gradio_demo/download_models.py
-```
-
-If you cannot access to Huggingface, you can use [hf-mirror](https://hf-mirror.com/) to download models.
-```python
-export HF_ENDPOINT=https://hf-mirror.com
-huggingface-cli download --resume-download InstantX/InstantID --local-dir checkpoints --local-dir-use-symlinks False
-```
-
-For face encoder, you need to manually download via this [URL](https://github.com/deepinsight/insightface/issues/1896#issuecomment-1023867304) to `models/antelopev2` as the default link is invalid. Once you have prepared all models, the folder tree should be like:
+## Architecture
 
 ```
-  .
-  ├── models
-  ├── checkpoints
-  ├── ip_adapter
-  ├── pipeline_stable_diffusion_xl_instantid.py
-  └── README.md
+┌─────────────────────────────────────────────────────────┐
+│  Stage 1: Coarse Animation (AnimateDiff)                │
+│                                                         │
+│  Text Prompt ──> CLIP Text Encoder ──> 3D UNet          │
+│                      + Motion Module v3                  │
+│                      + DreamBooth LoRA                   │
+│                           │                              │
+│                     Intermediate Latents                 │
+│                     (saved at stop_step)                 │
+│                           │                              │
+│                     Coarse Video (8-16 frames)           │
+└─────────────────────────────────────────────────────────┘
+                           │
+                           ▼
+┌─────────────────────────────────────────────────────────┐
+│  Stage 2: Identity Injection (IP-Adapter-FaceID)        │
+│                                                         │
+│  Face Image ──> ArcFace ──> MLPProjModel ──> 4 tokens   │
+│                    512-dim          (4, 768)             │
+│                           │                              │
+│  Resume from Stage 1 latents ──> 3D UNet                │
+│     + IP Cross-Attention (decoupled)                     │
+│     + Spatial Face Mask (gaussian, auto-detected)        │
+│     + Cosine Scale Schedule                              │
+│                           │                              │
+│                     Identity-Preserved Video             │
+│                     + RIFE Interpolation (optional)      │
+└─────────────────────────────────────────────────────────┘
 ```
 
-## Usage
+**Key design decisions:**
+- **Decoupled cross-attention**: IP tokens attend via separate `to_k_ip`/`to_v_ip` projections, added to text cross-attention output — no interference with text conditioning
+- **Spatial face mask**: Gaussian mask centered on detected face bbox limits FaceID to face region, preserving background quality
+- **Cosine scale schedule**: FaceID scale ramps from 35%→100% over denoising steps — early steps preserve structure, late steps inject identity
+- **Frame interpolation**: Generate 8 high-quality UNet frames, extend to 24 via RIFE — avoids O(n²) temporal attention degradation
 
-If you want to reproduce results in the paper, please refer to the code in [infer_full.py](infer_full.py). If you want to compare the results with other methods, even without using depth-controlnet, it is recommended that you use this code. 
+---
 
-If you are pursuing better results, it is recommended to follow [InstantID-Rome](https://github.com/instantX-research/InstantID-Rome).
+## Features
 
-The following code👇 comes from [infer.py](infer.py). If you want to quickly experience InstantID, please refer to the code in [infer.py](infer.py). 
+- **Text-to-Video Generation**: Generate temporally consistent animated videos from text prompts using AnimateDiff + Motion Module v3
+- **Face Identity Injection**: Replace generated face with a reference person's identity via IP-Adapter-FaceID (ArcFace encoding)
+- **DreamBooth Stylization**: Apply DreamBooth LoRA weights for character style consistency
+- **Spatial Face Masking**: Auto-detects face position in generated frames and applies gaussian attention mask
+- **Cosine Scale Scheduling**: Ramp FaceID strength from low→high for blur-free identity injection
+- **Frame Interpolation**: Extend 8 frames → 24 frames via RIFE neural interpolation (optional)
+- **TIC Metrics**: Built-in Temporal Identity Consistency evaluation (≥0.93 achieved)
 
+---
 
+## Model Downloads
 
-```python
-# !pip install opencv-python transformers accelerate insightface
-import diffusers
-from diffusers.utils import load_image
-from diffusers.models import ControlNetModel
+| Model | Source | Size | Path |
+|-------|--------|------|------|
+| Stable Diffusion 1.5 | [runwayml/stable-diffusion-v1-5](https://huggingface.co/runwayml/stable-diffusion-v1-5) | ~5 GB | auto-downloaded by diffusers |
+| Motion Module v3 | [guoyww/animatediff](https://huggingface.co/guoyww/animatediff) | ~1.3 GB | `third_party/AnimateDiff/models/Motion_Module/v3_sd15_mm.ckpt` |
+| DreamBooth LoRA | [AnimateDiff models](https://civitai.com/) | ~150 MB | `third_party/AnimateDiff/models/DreamBooth_LoRA/*.safetensors` |
+| IP-Adapter-FaceID SD1.5 | [h94/IP-Adapter-FaceID](https://huggingface.co/h94/IP-Adapter-FaceID) | ~1.5 GB | `checkpoints/models/ip-adapter-faceid_sd15.bin` |
+| IP-Adapter SD1.5 (CLIP path) | [h94/IP-Adapter](https://huggingface.co/h94/IP-Adapter) | ~1.5 GB | `checkpoints/models/ip-adapter_sd15.bin` |
+| ArcFace (insightface) | auto-download by insightface | ~300 MB | `~/.insightface/models/buffalo_l/` |
+| RIFE (optional interpolation) | `pip install torchrife` | ~50 MB | auto-downloaded |
 
-import cv2
-import torch
-import numpy as np
-from PIL import Image
+**AnimateDiff source code**: Clone [AnimateDiff](https://github.com/guoyww/animatediff) into `third_party/AnimateDiff/`.
 
-from insightface.app import FaceAnalysis
-from pipeline_stable_diffusion_xl_instantid import StableDiffusionXLInstantIDPipeline, draw_kps
+```bash
+# Clone AnimateDiff
+git clone https://github.com/guoyww/animatediff.git third_party/AnimateDiff
 
-# prepare 'antelopev2' under ./models
-app = FaceAnalysis(name='antelopev2', root='./', providers=['CUDAExecutionProvider', 'CPUExecutionProvider'])
-app.prepare(ctx_id=0, det_size=(640, 640))
+# Download Motion Module v3
+wget https://huggingface.co/guoyww/animatediff/resolve/main/v3_sd15_mm.ckpt \
+  -O third_party/AnimateDiff/models/Motion_Module/v3_sd15_mm.ckpt
 
-# prepare models under ./checkpoints
-face_adapter = f'./checkpoints/ip-adapter.bin'
-controlnet_path = f'./checkpoints/ControlNetModel'
+# Download IP-Adapter-FaceID checkpoint
+wget https://huggingface.co/h94/IP-Adapter-FaceID/resolve/main/ip-adapter-faceid_sd15.bin \
+  -O checkpoints/models/ip-adapter-faceid_sd15.bin
 
-# load IdentityNet
-controlnet = ControlNetModel.from_pretrained(controlnet_path, torch_dtype=torch.float16)
-
-base_model = 'wangqixun/YamerMIX_v8'  # from https://civitai.com/models/84040?modelVersionId=196039
-pipe = StableDiffusionXLInstantIDPipeline.from_pretrained(
-    base_model,
-    controlnet=controlnet,
-    torch_dtype=torch.float16
-)
-pipe.cuda()
-
-# load adapter
-pipe.load_ip_adapter_instantid(face_adapter)
+# Download IP-Adapter SD1.5 (for CLIP-based encoding)
+wget https://huggingface.co/h94/IP-Adapter/resolve/main/models/ip-adapter_sd15.bin \
+  -O checkpoints/models/ip-adapter_sd15.bin
 ```
 
-Then, you can customized your own face images
+---
 
-```python
-# load an image
-face_image = load_image("./examples/yann-lecun_resize.jpg")
+## Quick Start
 
-# prepare face emb
-face_info = app.get(cv2.cvtColor(np.array(face_image), cv2.COLOR_RGB2BGR))
-face_info = sorted(face_info, key=lambda x:(x['bbox'][2]-x['bbox'][0])*(x['bbox'][3]-x['bbox'][1]))[-1]  # only use the maximum face
-face_emb = face_info['embedding']
-face_kps = draw_kps(face_image, face_info['kps'])
+### 1. Install Dependencies
 
-# prompt
-prompt = "film noir style, ink sketch|vector, male man, highly detailed, sharp focus, ultra sharpness, monochrome, high contrast, dramatic shadows, 1940s style, mysterious, cinematic"
-negative_prompt = "ugly, deformed, noisy, blurry, low contrast, realism, photorealistic, vibrant, colorful"
-
-# generate image
-image = pipe(
-    prompt,
-    negative_prompt=negative_prompt,
-    image_embeds=face_emb,
-    image=face_kps,
-    controlnet_conditioning_scale=0.8,
-    ip_adapter_scale=0.8,
-).images[0]
+```bash
+pip install -r requirements.txt
 ```
 
-To save VRAM, you can enable CPU offloading
-```python
-pipe.enable_model_cpu_offload()
-pipe.enable_vae_tiling()
+### 2. Download Models
+
+Follow the [Model Downloads](#model-downloads) section above. Required minimum:
+- SD1.5 (auto-downloaded)
+- Motion Module v3
+- IP-Adapter-FaceID checkpoint
+- AnimateDiff source code in `third_party/AnimateDiff/`
+
+### 3. Configure
+
+Edit `configs/stage1_animate.yaml` and `configs/stage2_identity.yaml` to match your paths and preferences.
+
+### 4. Run Web Interface
+
+```bash
+python app/gradio_app.py
 ```
 
-## Speed Up with LCM-LoRA
+Open `http://127.0.0.1:7860` in your browser.
 
-Our work is compatible with [LCM-LoRA](https://github.com/luosiallen/latent-consistency-model). First, download the model.
+### 5. Command Line Pipeline
 
-```python
-from huggingface_hub import hf_hub_download
-hf_hub_download(repo_id="latent-consistency/lcm-lora-sdxl", filename="pytorch_lora_weights.safetensors", local_dir="./checkpoints")
+```bash
+# Run full two-stage pipeline
+python scripts/run_full_pipeline.py \
+  --face-image data/input_faces/face.jpg \
+  --output-dir data/outputs/
+
+# Calculate TIC metrics on generated video
+python scripts/calculate_tic.py --video data/outputs/stage2_final/video.mp4
+
+# Run ablation study
+python scripts/ablation.py --face-image data/input_faces/face.jpg --quick
 ```
 
-To use it, you just need to load it and infer with a small num_inference_steps. Note that it is recommendated to set guidance_scale between [0, 1].
-```python
-from diffusers import LCMScheduler
+---
 
-lcm_lora_path = "./checkpoints/pytorch_lora_weights.safetensors"
+## Ablation Results
 
-pipe.load_lora_weights(lcm_lora_path)
-pipe.fuse_lora()
-pipe.scheduler = LCMScheduler.from_config(pipe.scheduler.config)
+The following table summarizes key ablation experiments. **TIC** (Temporal Identity Consistency) measures face identity stability across video frames (higher = more consistent). Tests run on a single NVIDIA GPU with 16 GB VRAM.
 
-num_inference_steps = 10
-guidance_scale = 0
+### Core Ablation: FaceID ON vs OFF
+
+| Configuration | Stage 1 TIC | Stage 2 TIC | Δ |
+|--------------|:----------:|:----------:|:--:|
+| FaceID OFF (text-only) | 0.8873 | 0.9485 | +0.0612 |
+| FaceID ON (scale=1.0) | 0.8873 | 0.9256 | +0.0383 |
+| FaceID ON (scale=2.0) | 0.8873 | **0.9467** | +0.0594 |
+| FaceID ON (scale=3.0) | 0.8873 | 0.8046 | -0.0827 |
+
+> FaceID at scale=2.0 approaches text-only identity consistency while injecting the reference face. Scale=3.0 oversaturates, dropping TIC below baseline.
+
+### Stop Step: Stage 1 vs Stage 2 Allocation
+
+| Stop Step | Stage 2 Steps | Stage 1 TIC | Stage 2 TIC |
+|:---------:|:------------:|:----------:|:----------:|
+| 6 | 19 | 0.8873 | **0.9467** |
+| 8 | 17 | 0.8873 | 0.9357 |
+| 10 | 15 | 0.8873 | 0.9372 |
+| 12 | 13 | 0.8873 | 0.9377 |
+| 14 | 11 | 0.8873 | 0.9393 |
+
+> Earlier stop (lower step) gives Stage 2 more denoising steps, resulting in better identity injection. Stop step=6 is optimal.
+
+### CFG Scale Impact
+
+| Stage 1 CFG | Stage 1 TIC | Stage 2 TIC (FaceID ON) | Stage 2 TIC (FaceID OFF) |
+|:----------:|:----------:|:----------------------:|:------------------------:|
+| 5 | 0.8689 | **0.9325** | 0.9319 |
+| 9 | 0.8273 | 0.8344 | 0.8375 |
+| 13 | 0.8864 | 0.8483 | — |
+
+> Higher CFG (>9) reduces temporal consistency. CFG=5 is the sweet spot.
+
+### Inference Steps
+
+| Steps | Stage 1 TIC | Stage 2 TIC |
+|:-----:|:----------:|:----------:|
+| 25 | 0.8689 | **0.9325** |
+| 30 | 0.8689 | 0.9325 |
+| 35 | 0.6901 | 0.7689 |
+| 40 | 0.8641 | 0.9072 |
+| 45 | 0.8663 | 0.9108 |
+
+> 25-30 steps is optimal. Above 35, temporal consistency degrades.
+
+### Optimal Configuration
+
+| Parameter | Recommended Value |
+|-----------|:-----------------:|
+| Inference Steps | 25 |
+| CFG Scale (Stage 1) | 5.0 |
+| CFG Scale (Stage 2) | 3.0 |
+| Stop Step | 6 |
+| Use FaceID | True |
+| FaceID Scale | 2.0 - 2.5 |
+| FaceID Schedule | Cosine (min 0.35) |
+| Identity Scale | 1.0 |
+
+---
+
+## Project Structure
+
+```
+VideoIDStylizer/
+├── app/                    # Gradio web interface
+│   ├── gradio_app.py       # Main web app
+│   └── utils.py            # File I/O utilities
+├── configs/                # YAML configuration files
+│   ├── base_config.yaml
+│   ├── stage1_animate.yaml
+│   └── stage2_identity.yaml
+├── pipeline/               # Core pipeline modules
+│   ├── stage1_animate.py   # Stage 1: AnimateDiff coarse video
+│   ├── stage2_identity.py  # Stage 2: IP-Adapter identity injection
+│   ├── attention_utils.py  # UNet attention injection utilities
+│   ├── latent_utils.py     # Latent save/load/video conversion
+│   └── interpolate.py      # RIFE frame interpolation
+├── models/                 # Model definitions
+│   ├── ip_cross_attention.py  # IP-Adapter decoupled cross-attention
+│   ├── ip_adapter_3d.py       # IP-Adapter resampler & processor
+│   ├── image_proj_sd15.py     # CLIP image projection (h94)
+│   ├── faceid_proj.py         # FaceID ArcFace projection
+│   └── unet_patches.py        # UNet monkey-patch utilities
+├── losses/                 # Loss functions
+│   ├── face_detector.py       # InsightFace wrapper
+│   └── adaptive_face_loss.py  # Per-step face loss optimization
+├── metrics/                # Evaluation metrics
+│   ├── tic.py                 # Temporal Identity Consistency
+│   └── lpips_wrapper.py       # LPIPS perceptual similarity
+├── scripts/                # CLI scripts
+│   ├── run_full_pipeline.py   # End-to-end pipeline runner
+│   ├── ablation.py            # Ablation study runner
+│   └── calculate_tic.py       # TIC metric calculator
+├── requirements.txt
+└── README.md
 ```
 
-## Start a local gradio demo <a href='https://github.com/gradio-app/gradio'><img src='https://img.shields.io/github/stars/gradio-app/gradio'></a>
-Run the following command:
+---
 
-```python
-python gradio_demo/app.py
-```
+## Parameter Reference
 
-or MultiControlNet version:
-```python
-gradio_demo/app-multicontrolnet.py 
-```
+### Stage 1: Animation
 
-## Usage Tips
-- For higher similarity, increase the weight of controlnet_conditioning_scale (IdentityNet) and ip_adapter_scale (Adapter).
-- For over-saturation, decrease the ip_adapter_scale. If not work, decrease controlnet_conditioning_scale.
-- For higher text control ability, decrease ip_adapter_scale.
-- For specific styles, choose corresponding base model makes differences.
-- We have not supported multi-person yet, only use the largest face as reference facial landmarks.
-- We provide a [style template](https://github.com/ahgsql/StyleSelectorXL/blob/main/sdxl_styles.json) for reference.
+| Parameter | Type | Default | Description |
+|-----------|------|:------:|-------------|
+| `prompt` | str | — | Text prompt for video generation |
+| `negative_prompt` | str | — | Negative prompt (unwanted attributes) |
+| `num_inference_steps` | int | 25 | Total denoising steps (25-30 recommended) |
+| `guidance_scale` | float | 5.0 | CFG scale (5-7 recommended) |
+| `stop_step` | int | 6 | Step at which Stage 1 stops and saves latents |
+| `video_length` | int | 8 | Number of UNet output frames (8 recommended) |
+| `fps` | int | 8 | Output video FPS |
+| `dreambooth_model` | str | — | DreamBooth LoRA checkpoint filename |
 
-## Community Resources
+### Stage 2: Identity Injection
 
-### Replicate Demo
-- [zsxkib/instant-id](https://replicate.com/zsxkib/instant-id)
+| Parameter | Type | Default | Description |
+|-----------|------|:------:|-------------|
+| `use_faceid` | bool | True | Use FaceID (ArcFace) or CLIP encoding |
+| `faceid_scale` | float | 2.5 | Max FaceID IP attention scale (cosine-scheduled) |
+| `faceid_scale_schedule` | bool | True | Cosine ramp from min→max over denoising steps |
+| `faceid_scale_min_ratio` | float | 0.35 | Starting ratio of face_scale (35% of max) |
+| `guidance_scale` | float | 3.0 | Stage 2 CFG (lower = stronger IP-Adapter influence) |
+| `identity_scale` | float | 1.0 | IP-Adapter cross-attention weight (CLIP path only) |
 
-### WebUI
-- [Mikubill/sd-webui-controlnet](https://github.com/Mikubill/sd-webui-controlnet/discussions/2589)
+### Interpolation
 
-### ComfyUI
-- [cubiq/ComfyUI_InstantID](https://github.com/cubiq/ComfyUI_InstantID)
-- [ZHO-ZHO-ZHO/ComfyUI-InstantID](https://github.com/ZHO-ZHO-ZHO/ComfyUI-InstantID)
-- [huxiuhan/ComfyUI-InstantID](https://github.com/huxiuhan/ComfyUI-InstantID)
+| Parameter | Type | Default | Description |
+|-----------|------|:------:|-------------|
+| `interpolation.target_frames` | int | 24 | Output frame count after RIFE interpolation (0=disabled) |
 
-### Windows
-- [sdbds/InstantID-for-windows](https://github.com/sdbds/InstantID-for-windows)
+---
 
-## Acknowledgements
-- InstantID is developed by InstantX Team, all copyright reserved.
-- Our work is highly inspired by [IP-Adapter](https://github.com/tencent-ailab/IP-Adapter) and [ControlNet](https://github.com/lllyasviel/ControlNet). Thanks for their great works!
-- Thanks [Yamer](https://civitai.com/user/Yamer) for developing [YamerMIX](https://civitai.com/models/84040?modelVersionId=196039), we use it as base model in our demo.
-- Thanks [ZHO-ZHO-ZHO](https://github.com/ZHO-ZHO-ZHO), [huxiuhan](https://github.com/huxiuhan), [sdbds](https://github.com/sdbds), [zsxkib](https://replicate.com/zsxkib) for their generous contributions.
-- Thanks to the [HuggingFace](https://github.com/huggingface) gradio team for their free GPU support!
-- Thanks to the [ModelScope](https://github.com/modelscope/modelscope) team for their free GPU support!
-- Thanks to the [OpenXLab](https://openxlab.org.cn/apps/detail/InstantX/InstantID) team for their free GPU support!
-- Thanks to [SiliconFlow](https://github.com/siliconflow) for their OneDiff integration of InstantID! 
+## VRAM Requirements
 
-## Disclaimer
-The code of InstantID is released under [Apache License](https://github.com/InstantID/InstantID?tab=Apache-2.0-1-ov-file#readme) for both academic and commercial usage. **However, both manual-downloading and auto-downloading face models from insightface are for non-commercial research purposes only** according to their [license](https://github.com/deepinsight/insightface?tab=readme-ov-file#license). **Our released checkpoints are also for research purposes only**. Users are granted the freedom to create images using this tool, but they are obligated to comply with local laws and utilize it responsibly. The developers will not assume any responsibility for potential misuse by users.
+| Mode | VRAM Usage | Notes |
+|------|:--------:|-------|
+| Stage 1 only (8 frames, 512×512) | ~4.5 GB | AnimateDiff + Motion Module v3 |
+| Stage 2 only (resume + FaceID) | ~3.5 GB | Shares UNet with Stage 1 |
+| Two-stage combined (shared UNet) | ~5.0 GB | Pipeline shared, not duplicated |
+| + RIFE interpolation | ~5.5 GB | RIFE model ~0.5 GB |
+| **Minimum GPU** | **8 GB VRAM** | With attention slicing + VAE tiling |
 
-## Star History
+---
 
-[![Star History Chart](https://api.star-history.com/svg?repos=InstantID/InstantID&type=Date)](https://star-history.com/#InstantID/InstantID&Date)
+## Acknowledgments
 
+This project builds on top of excellent open-source work:
 
-## Sponsor Us
-If you find this project useful, you can buy us a coffee via Github Sponsor! We support [Paypal](https://ko-fi.com/instantx) and [WeChat Pay](https://tinyurl.com/instantx-pay).
+- [AnimateDiff](https://github.com/guoyww/animatediff) — Video animation with temporal consistency
+- [IP-Adapter](https://github.com/tencent-ailab/IP-Adapter) — Decoupled image prompt cross-attention
+- [IP-Adapter-FaceID](https://huggingface.co/h94/IP-Adapter-FaceID) — ArcFace-based identity injection
+- [InsightFace](https://github.com/deepinsight/insightface) — Face detection and ArcFace recognition
+- [Stable Diffusion](https://huggingface.co/runwayml/stable-diffusion-v1-5) — Text-to-image base model
+- [RIFE](https://github.com/hzwer/Practical-RIFE) — Real-time intermediate flow estimation
 
-## Cite
-If you find InstantID useful for your research and applications, please cite us using this BibTeX:
+---
 
-```bibtex
-@article{wang2024instantid,
-  title={InstantID: Zero-shot Identity-Preserving Generation in Seconds},
-  author={Wang, Qixun and Bai, Xu and Wang, Haofan and Qin, Zekui and Chen, Anthony},
-  journal={arXiv preprint arXiv:2401.07519},
-  year={2024}
-}
-```
-
-For any question, please feel free to contact us via haofanwang.ai@gmail.com or wangqixun.ai@gmail.com.
+**Made by 陈吉春 (cxxy131) · 2026**

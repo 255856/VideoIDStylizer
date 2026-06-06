@@ -1,0 +1,37 @@
+# ── Core Deep Learning ──
+torch>=2.0.0
+torchvision>=0.15.0
+
+# ── Diffusers & Transformers ──
+diffusers>=0.24.0
+transformers>=4.30.0
+accelerate>=0.20.0
+safetensors>=0.3.0
+
+# ── AnimateDiff Dependencies ──
+einops>=0.6.0
+omegaconf>=2.3.0
+peft>=0.4.0
+
+# ── Face Analysis ──
+insightface>=0.7.3
+onnxruntime>=1.15.0
+opencv-python>=4.8.0
+
+# ── Image & Video Processing ──
+Pillow>=9.5.0
+numpy>=1.24.0
+imageio>=2.31.0
+imageio-ffmpeg>=0.4.0
+torchrife>=0.1.0       # optional — RIFE frame interpolation
+
+# ── Metrics ──
+lpips>=0.1.4
+
+# ── Web Interface ──
+gradio>=3.40.0
+PyYAML>=6.0
+
+# ── Model Download Utilities ──
+huggingface-hub>=0.16.0
+gdown>=4.7.0

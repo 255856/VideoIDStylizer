@@ -1,0 +1,39 @@
+# Stage 2: Identity Injection & Face Refinement Configuration
+
+stage2:
+  # Identity encoding: FaceID (ArcFace) or default (CLIP)
+  use_faceid: true             # true = FaceID (ArcFace, better face matching), false = CLIP (legacy)
+  faceid_scale: 2.5            # MAX FaceID IP token scale (cosine-scheduled: starts at 25%, ramps to 100%)
+  faceid_scale_schedule: true  # Cosine ramp-up: low in early steps (structure), high in late steps (identity)
+  faceid_scale_min_ratio: 0.35 # Starting ratio of face_scale (0.35 = 35% of max at step 0)
+  faceid_checkpoint: "checkpoints/models/ip-adapter-faceid_sd15.bin"
+
+  # IP-Adapter settings (used by both FaceID and CLIP paths)
+  identity_scale: 1.0          # IP-Adapter cross-attention weight (CLIP path only)
+  num_ip_tokens: 4             # h94 uses 4 IP tokens for SD1.5
+
+  # Stage 2 specific CFG (lower = IP-Adapter has more influence)
+  guidance_scale: 3.0        # Separate from Stage 1 CFG
+
+  # Post-denoising ArcFace identity refinement
+  use_arcface_refinement: false  # Post-hoc face refinement (experimental — may cause NaN)
+  arcface_steps: 10              # Number of ArcFace optimization steps
+  arcface_lr: 0.02               # Learning rate for ArcFace optimization
+  arcface_identity_weight: 0.5   # Weight for identity loss vs reconstruction
+
+  # Per-step adaptive face loss (slow — only enable if needed)
+  use_adaptive_loss: false    # Enable/disable per-step adaptive face loss
+  face_weight: 5.0           # Weight multiplier for face regions
+  background_weight: 0.1     # Weight multiplier for background
+  optimization_steps: 3      # Gradient steps per denoising step
+  learning_rate: 0.01        # Latent optimization learning rate
+
+  # Frame interpolation: extend video length after generation
+  # Uses RIFE if installed (pip install torchrife), falls back to bilinear blend
+  interpolation:
+    target_frames: 24           # 0=disabled. 8→24 (3x), 16→24 (1.5x).  Generate few, interpolate many.
+
+  # Output paths
+  output:
+    refined_latents_dir: "data/latents_refined/"
+    final_video_dir: "data/outputs/stage2_final/"
